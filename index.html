@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tienda Express</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+  font-family: Arial, sans-serif;
+  background:#f3f4f6;
+}
+
+.card:hover{
+  transform:scale(1.04);
+  transition:0.3s;
+}
+
+.emoji-product{
+  font-size:90px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="bg-green-600 text-white shadow-lg sticky top-0 z-50">
+
+<div class="container mx-auto flex justify-between items-center p-4">
+
+<h1 class="text-3xl font-bold">
+🛒 Tienda Express
+</h1>
+
+<div class="flex gap-3 items-center">
+
+<input
+type="text"
+id="search"
+placeholder="Buscar productos..."
+class="px-4 py-2 rounded text-black"
+/>
+
+<button
+onclick="toggleCart()"
+class="bg-white text-green-600 px-5 py-2 rounded font-bold"
+>
+🛒 (<span id="cart-count">0</span>)
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+<!-- BANNER -->
+<section class="bg-gradient-to-r from-green-500 to-green-700 text-white text-center py-16">
+
+<h2 class="text-5xl font-bold mb-4">
+Bienvenido a Tienda Express
+</h2>
+
+<p class="text-xl">
+Todo lo que necesitas en un solo lugar
+</p>
+
+</section>
+
+<!-- CATEGORIAS -->
+<section class="container mx-auto py-10 px-5">
+
+<h2 class="text-3xl font-bold mb-6">
+Categorías
+</h2>
+
+<div class="flex flex-wrap gap-4">
+
+<button onclick="filterProducts('Todos')" class="bg-green-600 text-white px-5 py-3 rounded-full font-bold">
+🛒 Todos
+</button>
+
+<button onclick="filterProducts('Bebidas')" class="bg-white shadow px-5 py-3 rounded-full font-bold">
+🥤 Bebidas
+</button>
+
+<button onclick="filterProducts('Snacks')" class="bg-white shadow px-5 py-3 rounded-full font-bold">
+🍪 Snacks
+</button>
+
+<button onclick="filterProducts('Lácteos')" class="bg-white shadow px-5 py-3 rounded-full font-bold">
+🥛 Lácteos
+</button>
+
+<button onclick="filterProducts('Frutas')" class="bg-white shadow px-5 py-3 rounded-full font-bold">
+🍎 Frutas
+</button>
+
+</div>
+
+</section>
+
+<!-- PRODUCTOS -->
+<section class="container mx-auto py-10 px-5">
+
+<h2 class="text-3xl font-bold mb-6">
+Productos Destacados
+</h2>
+
+<div
+id="products"
+class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+></div>
+
+</section>
+
+<!-- CARRITO -->
+<div
+id="cart"
+class="fixed top-0 right-0 w-full md:w-96 h-full bg-white shadow-2xl p-5 overflow-y-auto hidden z-50"
+>
+
+<div class="flex justify-between items-center mb-4">
+
+<h2 class="text-2xl font-bold">
+🛒 Carrito
+</h2>
+
+<button onclick="toggleCart()" class="text-red-500 text-2xl">
+✖
+</button>
+
+</div>
+
+<div id="cart-items"></div>
+
+<div class="mt-5 border-t pt-4">
+
+<h3 class="text-xl font-bold">
+Total: $<span id="total">0</span>
+</h3>
+
+<button
+onclick="showOrderOptions()"
+class="w-full bg-green-600 text-white py-3 mt-4 rounded font-bold"
+>
+Completar Compra
+</button>
+
+</div>
+
+</div>
+
+<!-- OPCIONES -->
+<div
+id="optionsModal"
+class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50"
+>
+
+<div class="bg-white p-8 rounded-lg w-96 text-center">
+
+<h2 class="text-2xl font-bold mb-5">
+Tipo de Pedido
+</h2>
+
+<button
+onclick="showConsumerForm('servir')"
+class="bg-green-600 text-white w-full py-3 rounded mb-4"
+>
+🍽️ Servir
+</button>
+
+<button
+onclick="showConsumerForm('llevar')"
+class="bg-blue-600 text-white w-full py-3 rounded"
+>
+🛍️ Para Llevar
+</button>
+
+</div>
+
+</div>
+
+<!-- FORMULARIO -->
+<div
+id="consumerModal"
+class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 overflow-auto"
+>
+
+<div class="bg-white p-8 rounded-lg w-full max-w-lg">
+
+<h2 class="text-2xl font-bold mb-5 text-center">
+Datos del Consumidor
+</h2>
+
+<input
+id="consumerName"
+type="text"
+placeholder="Nombre completo"
+class="w-full border p-3 rounded mb-3"
+/>
+
+<input
+id="consumerPhone"
+type="text"
+placeholder="Número de celular"
+class="w-full border p-3 rounded mb-3"
+/>
+
+<input
+id="consumerEmail"
+type="email"
+placeholder="Correo electrónico"
+class="w-full border p-3 rounded mb-3"
+/>
+
+<select
+id="paymentMethod"
+class="w-full border p-3 rounded mb-3"
+onchange="toggleTransferSection()"
+>
+<option value="">Seleccione método de pago</option>
+<option value="Efectivo">💵 Efectivo</option>
+<option value="Transferencia">🏦 Transferencia</option>
+</select>
+
+<!-- TRANSFERENCIA -->
+<div id="transferSection" class="hidden">
+
+<label class="font-bold">
+📸 Adjuntar comprobante:
+</label>
+
+<input
+type="file"
+id="transferImage"
+accept="image/*"
+class="w-full border p-2 rounded mt-2"
+/>
+
+</div>
+
+<button
+onclick="finishOrder()"
+class="w-full bg-green-600 text-white py-3 rounded mt-5"
+>
+Finalizar Pago
+</button>
+
+</div>
+
+</div>
+
+<!-- COMPROBANTE -->
+<div
+id="receiptModal"
+class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 overflow-auto"
+>
+
+<div class="bg-white p-8 rounded-lg w-full max-w-2xl">
+
+<div id="receiptContent"></div>
+
+<div class="text-center mt-5">
+
+<button
+onclick="goHome()"
+class="bg-green-600 text-white px-6 py-3 rounded-full text-2xl"
+>
+🏠
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-black text-white text-center py-6 mt-10">
+
+<p>
+© 2026 Tienda Express
+</p>
+
+</footer>
+
+<script>
+
+const products = [
+
+/* BEBIDAS */
+{id:1,name:'Coca Cola',category:'Bebidas',price:2,emoji:'🥤'},
+{id:2,name:'Pepsi',category:'Bebidas',price:2,emoji:'🧃'},
+{id:3,name:'Agua',category:'Bebidas',price:1,emoji:'💧'},
+{id:4,name:'Café',category:'Bebidas',price:1.5,emoji:'☕'},
+{id:5,name:'Té Frío',category:'Bebidas',price:2,emoji:'🧋'},
+{id:6,name:'Energizante',category:'Bebidas',price:3,emoji:'⚡'},
+
+/* SNACKS */
+{id:7,name:'Doritos',category:'Snacks',price:1.5,emoji:'🍟'},
+{id:8,name:'Oreo',category:'Snacks',price:1.2,emoji:'🍪'},
+{id:9,name:'Chocolate',category:'Snacks',price:2,emoji:'🍫'},
+{id:10,name:'Palomitas',category:'Snacks',price:1.8,emoji:'🍿'},
+{id:11,name:'Maní',category:'Snacks',price:1.3,emoji:'🥜'},
+{id:12,name:'Papas',category:'Snacks',price:1.7,emoji:'🍠'},
+
+/* LACTEOS */
+{id:13,name:'Leche',category:'Lácteos',price:1.5,emoji:'🥛'},
+{id:14,name:'Queso',category:'Lácteos',price:3,emoji:'🧀'},
+{id:15,name:'Yogurt',category:'Lácteos',price:2,emoji:'🍶'},
+{id:16,name:'Helado',category:'Lácteos',price:4,emoji:'🍨'},
+{id:17,name:'Mantequilla',category:'Lácteos',price:2.5,emoji:'🧈'},
+{id:18,name:'Crema',category:'Lácteos',price:2,emoji:'🥣'},
+
+/* FRUTAS */
+{id:19,name:'Manzana',category:'Frutas',price:3,emoji:'🍎'},
+{id:20,name:'Banana',category:'Frutas',price:2,emoji:'🍌'},
+{id:21,name:'Naranja',category:'Frutas',price:2.5,emoji:'🍊'},
+{id:22,name:'Piña',category:'Frutas',price:4,emoji:'🍍'},
+{id:23,name:'Uvas',category:'Frutas',price:3.5,emoji:'🍇'},
+{id:24,name:'Fresas',category:'Frutas',price:4,emoji:'🍓'}
+
+];
+
+let cart = [];
+let orderType = "";
+
+const productsContainer = document.getElementById('products');
+
+function renderProducts(filteredProducts = products){
+
+productsContainer.innerHTML = '';
+
+filteredProducts.forEach(product => {
+
+productsContainer.innerHTML += `
+
+<div class="bg-white rounded shadow-lg overflow-hidden card text-center p-5">
+
+<div class="emoji-product">
+${product.emoji}
+</div>
+
+<h3 class="text-2xl font-bold mt-3">
+${product.name}
+</h3>
+
+<p class="text-gray-500">
+${product.category}
+</p>
+
+<p class="text-green-600 text-2xl font-bold my-3">
+$${product.price}
+</p>
+
+<button
+onclick="addToCart(${product.id})"
+class="bg-green-600 text-white w-full py-2 rounded"
+>
+Agregar al carrito
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function filterProducts(category){
+
+if(category === 'Todos'){
+renderProducts(products);
+return;
+}
+
+const filtered = products.filter(product =>
+product.category === category
+);
+
+renderProducts(filtered);
+
+}
+
+function addToCart(id){
+
+const product = products.find(p => p.id === id);
+
+cart.push(product);
+
+renderCart();
+
+}
+
+function renderCart(){
+
+const cartItems = document.getElementById('cart-items');
+
+cartItems.innerHTML = '';
+
+let total = 0;
+
+cart.forEach((item,index)=>{
+
+total += item.price;
+
+cartItems.innerHTML += `
+
+<div class="flex justify-between items-center border-b py-3">
+
+<div>
+
+<h4 class="font-bold">
+${item.emoji} ${item.name}
+</h4>
+
+<p>
+$${item.price}
+</p>
+
+</div>
+
+<button
+onclick="removeFromCart(${index})"
+class="bg-red-500 text-white px-3 py-1 rounded"
+>
+Eliminar
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById('total').innerText = total.toFixed(2);
+document.getElementById('cart-count').innerText = cart.length;
+
+}
+
+function removeFromCart(index){
+
+cart.splice(index,1);
+
+renderCart();
+
+}
+
+function toggleCart(){
+
+document.getElementById('cart').classList.toggle('hidden');
+
+}
+
+function showOrderOptions(){
+
+if(cart.length === 0){
+alert('El carrito está vacío');
+return;
+}
+
+document.getElementById('optionsModal').classList.remove('hidden');
+
+}
+
+function showConsumerForm(type){
+
+orderType = type;
+
+document.getElementById('optionsModal').classList.add('hidden');
+
+document.getElementById('consumerModal').classList.remove('hidden');
+
+}
+
+function toggleTransferSection(){
+
+const payment = document.getElementById('paymentMethod').value;
+
+if(payment === 'Transferencia'){
+document.getElementById('transferSection').classList.remove('hidden');
+}else{
+document.getElementById('transferSection').classList.add('hidden');
+}
+
+}
+
+function finishOrder(){
+
+const name = document.getElementById('consumerName').value;
+const phone = document.getElementById('consumerPhone').value;
+const email = document.getElementById('consumerEmail').value;
+const payment = document.getElementById('paymentMethod').value;
+const transferFile = document.getElementById('transferImage').files[0];
+
+if(name === '' || phone === '' || email === '' || payment === ''){
+alert('Complete todos los campos');
+return;
+}
+
+if(payment === 'Transferencia' && !transferFile){
+alert('Debe adjuntar la evidencia de transferencia');
+return;
+}
+
+let total = 0;
+let productList = '';
+
+cart.forEach(item => {
+
+total += item.price;
+
+productList += `
+<li>${item.emoji} ${item.name} - $${item.price}</li>
+`;
+
+});
+
+const time = new Date().toLocaleTimeString();
+
+let orderMessage = '';
+
+if(orderType === 'servir'){
+
+orderMessage = `
+<p class="text-green-600 font-bold">
+🍽️ Pedido para servir
+</p>
+`;
+
+}else{
+
+orderMessage = `
+<p class="text-blue-600 font-bold">
+🛍️ Pedido para llevar
+</p>
+
+<p>
+⏰ En 60 minutos estará lista su orden
+</p>
+`;
+
+}
+
+let receipt = `
+
+<h2 class="text-3xl font-bold text-center mb-5">
+🧾 Comprobante de Compra
+</h2>
+
+<p><strong>Nombre:</strong> ${name}</p>
+<p><strong>Celular:</strong> ${phone}</p>
+<p><strong>Correo:</strong> ${email}</p>
+<p><strong>Hora:</strong> ${time}</p>
+<p><strong>Forma de Pago:</strong> ${payment}</p>
+
+${orderMessage}
+
+<hr class="my-4">
+
+<h3 class="text-xl font-bold">
+Productos:
+</h3>
+
+<ul class="list-disc pl-5">
+${productList}
+</ul>
+
+<hr class="my-4">
+
+<h3 class="text-2xl font-bold text-green-600">
+Total: $${total.toFixed(2)}
+</h3>
+
+`;
+
+if(payment === 'Transferencia'){
+
+const imageURL = URL.createObjectURL(transferFile);
+
+receipt += `
+
+<div class="mt-6">
+
+<h3 class="text-xl font-bold mb-3">
+📸 Evidencia de Transferencia
+</h3>
+
+<img
+src="${imageURL}"
+class="w-full rounded shadow-lg border"
+/>
+
+</div>
+
+`;
+
+}
+
+document.getElementById('receiptContent').innerHTML = receipt;
+
+document.getElementById('consumerModal').classList.add('hidden');
+
+document.getElementById('receiptModal').classList.remove('hidden');
+
+cart = [];
+
+renderCart();
+
+}
+
+function goHome(){
+
+document.getElementById('receiptModal').classList.add('hidden');
+
+document.getElementById('cart').classList.add('hidden');
+
+}
+
+document.getElementById('search')
+.addEventListener('input',(e)=>{
+
+const value = e.target.value.toLowerCase();
+
+const filtered = products.filter(product =>
+product.name.toLowerCase().includes(value)
+);
+
+renderProducts(filtered);
+
+});
+
+renderProducts();
+
+</script>
+
+</body>
+</html>
